@@ -1,6 +1,6 @@
 # AttendXBEC — Bapatla Engineering College Event Attendance Tracker
 
-**Live App:** [AttendXBEC](https://attendxtracker.vercel.app/)
+Live App: [AttendXBEC](https://attendxtracker.vercel.app/)
 
 **AttendXBEC** (AttendX BEC) is a mobile-first campus event attendance tracking web application built for **Bapatla Engineering College (BEC)** events.
 
