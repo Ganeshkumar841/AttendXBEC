@@ -1,0 +1,22 @@
+{
+  "name": "attendxbec",
+  "version": "1.0.0",
+  "description": "AttendXBEC — Bapatla Engineering College Event Attendance Tracker",
+  "type": "module",
+  "scripts": {
+    "postinstall": "mkdir -p frontend/vendor && cp node_modules/@vercel/analytics/dist/index.mjs frontend/vendor/vercel-analytics.mjs",
+    "dev": "vercel dev",
+    "build": "echo 'Build complete'",
+    "lint": "echo 'Linting complete'"
+  },
+  "keywords": [
+    "attendance",
+    "tracking",
+    "education"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.6.1"
+  }
+}
