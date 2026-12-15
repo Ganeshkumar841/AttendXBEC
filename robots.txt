@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://attendxtracker.vercel.app/sitemap.xml
+Sitemap: https://attendxbec.vercel.app/sitemap.xml
