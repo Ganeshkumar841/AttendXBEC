@@ -330,12 +330,23 @@
   async function dispatchTransactionalEmail({ to, subject, html, text }) {
     const errors = [];
 
+    const client = AttendX.Backend.Supabase.getClient();
+    let accessToken = '';
+    if (client && client.auth && typeof client.auth.getSession === 'function') {
+      try {
+        const { data: sessData } = await client.auth.getSession();
+        accessToken = sessData?.session?.access_token || '';
+      } catch (_e) {}
+    }
+
     // 1. Try Vercel Serverless Function (/api/send-email) when running over HTTP(S)
     if (typeof global.fetch === 'function' && global.location?.protocol?.startsWith('http')) {
       try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
         const resp = await global.fetch('/api/send-email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ to, subject, html, text })
         });
         if (resp.ok) {
@@ -353,7 +364,6 @@
     }
 
     // 2. Try Supabase Edge Function ('send-email') if available on the Supabase client
-    const client = AttendX.Backend.Supabase.getClient();
     if (client && client.functions && typeof client.functions.invoke === 'function') {
       try {
         const { data, error } = await client.functions.invoke('send-email', {

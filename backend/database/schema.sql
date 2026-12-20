@@ -128,7 +128,7 @@ CREATE TRIGGER trg_enforce_event_active
   FOR EACH ROW
   EXECUTE FUNCTION public.check_attendance_event_active();
 
--- 7. Keep RLS disabled for prototyping (or run backend/database/rls_policies.sql to enable RLS)
-ALTER TABLE public.events DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.attendance DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.audit_logs DISABLE ROW LEVEL SECURITY;
+-- 7. Enable RLS by default (SEC-01); apply least-privilege policies from rls_policies.sql
+ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;

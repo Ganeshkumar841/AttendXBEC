@@ -70,6 +70,16 @@
     const SESSION_KEY = 'attendx_local_fallback_session_v2';
     const authListeners = new Set();
 
+    function hashDevSecret(secret) {
+      const str = String(secret || '');
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'devh_' + (h >>> 0).toString(16);
+    }
+
     function loadDb() {
       try {
         const raw = safeLocalStorage.getItem(DB_KEY);
@@ -367,7 +377,7 @@
           const userRecord = {
             id: 'usr_' + cleanEmail.replace(/[^a-z0-9]/g, '_'),
             email: cleanEmail,
-            password,
+            passwordHash: hashDevSecret(password),
             identities: [{ id: '1' }],
             user_metadata: { full_name: options?.data?.full_name || '' }
           };
@@ -407,7 +417,7 @@
             const db = loadDb();
             const u = db.users.find(item => item.email === sess.user.email);
             if (u) {
-              if (password) u.password = password;
+              if (password) { u.passwordHash = hashDevSecret(password); delete u.password; }
               if (metaPatch && typeof metaPatch === 'object') {
                 u.user_metadata = { ...(u.user_metadata || {}), ...metaPatch };
               }
@@ -458,8 +468,24 @@
       supabaseClient = null;
     }
 
-    supabaseClient = createLocalFallbackClient();
-    return supabaseClient;
+    if (isLocalDevFallbackAllowed()) {
+      console.warn('[AttendX] Running in explicit local dev fallback mode (not for production).');
+      supabaseClient = createLocalFallbackClient();
+      return supabaseClient;
+    }
+
+    supabaseClient = null;
+    return null;
+  }
+
+  function isLocalDevFallbackAllowed() {
+    try {
+      const host = String(global.location?.hostname || '').toLowerCase();
+      const isLocalHost = host === 'localhost' || host === '127.0.0.1';
+      return Boolean(global.ATTENDX_ENABLE_LOCAL_DEV_AUTH === true && isLocalHost);
+    } catch (_e) {
+      return false;
+    }
   }
 
   function getClient() {
